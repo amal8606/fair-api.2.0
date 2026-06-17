@@ -185,6 +185,45 @@ namespace FairMount_api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, $"Internal server error: {ex.Message}");
             }
         }
+
+
+        [HttpPost("UpdatePo")]
+        public async Task<IActionResult> POUpdate(int poId, [FromBody] PurchaseOrders po)
+        {
+            try
+            {
+                var updated = await _orderManagementRepository.PoUpdate(poId, po);
+                if (updated == null) return NotFound();
+                return NoContent();
+
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, $"Internal server error: {ex.Message}");
+            }
+
+        }
+
+        [HttpGet("GetPODetails/{poId}")]
+        public async Task<IActionResult> GetPODetails(int poId)
+        {
+            try
+            {
+                var poDetails = await _orderManagementRepository.GetPODetails(poId);
+                if (poDetails == null || !poDetails.Any())
+                {
+                    return NotFound($"No items found for purchase order ID {poId}.");
+                }
+                return Ok(poDetails);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, $"Internal server error: {ex.Message}");
+            }
+        }
+
     }
+
+
     
 }
